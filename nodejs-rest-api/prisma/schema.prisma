@@ -1,0 +1,46 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum JobType {
+  EXPORT
+  IMPORT
+}
+
+enum JobState {
+  PENDING
+  FINISHED
+}
+
+enum ExportFormat {
+  EPUB
+  PDF
+}
+
+enum ImportFormat {
+  WORD
+  PDF
+  WATTPAD
+  EVERNOTE
+}
+
+model Job {
+  id           String        @id @default(uuid())
+  type         JobType
+  state        JobState      @default(PENDING)
+  bookId       String
+  /// Set when type = EXPORT
+  exportFormat ExportFormat?
+  /// Set when type = IMPORT
+  importFormat ImportFormat?
+  /// Source URL, set when type = IMPORT
+  url          String?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+}
