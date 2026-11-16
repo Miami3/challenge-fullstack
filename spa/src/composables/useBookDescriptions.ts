@@ -8,7 +8,6 @@ import type { BookDescription } from '@/types/book'
  */
 export function useBookDescriptions() {
   const expandedId = ref<string | null>(null)
-  /** Book whose description is currently being fetched. */
   const loadingId = ref<string | null>(null)
   const descriptions = reactive<Record<string, BookDescription>>({})
 
@@ -20,7 +19,7 @@ export function useBookDescriptions() {
       return
     }
 
-    loadingId.value = null // cancels any pending open of another book
+    loadingId.value = null
 
     if (!descriptions[id]) {
       loadingId.value = id
@@ -29,7 +28,6 @@ export function useBookDescriptions() {
       } catch {
         descriptions[id] = { failed: true }
       }
-      // another book was clicked while this one was loading: don't open it
       if (loadingId.value !== id) return
       loadingId.value = null
     }

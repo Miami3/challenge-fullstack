@@ -1,6 +1,6 @@
 import type { BuyLink } from '@/types/book'
 
-/** Store search links for a book title. */
+/** Super complex heavy function to generate buying links */
 export function buyLinks(title: string): BuyLink[] {
   const q = encodeURIComponent(title)
   return [

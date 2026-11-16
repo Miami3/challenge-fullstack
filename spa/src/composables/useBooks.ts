@@ -6,13 +6,11 @@ import { preloadImages } from '@/utils/preloadImages'
 import type { Book, OpenLibrarySearchResponse } from '@/types/book'
 
 interface UseBooksOptions {
-  /** Called when `page` is past the last page, e.g. a URL like `?page=999`. */
   onOutOfRange?: (lastPage: number) => void
 }
 
 /**
  * Loads one page of books for the given page number.
- *
  * `books` only changes once a page's covers have loaded, so the UI never shows a
  * half-rendered page; until then the previous page stays in place and `loading` is true.
  */
@@ -39,7 +37,6 @@ export function useBooks(page: Ref<number>, { onOutOfRange }: UseBooksOptions = 
     const next = response.docs.map(toBook)
     preloading.value = true
     await preloadImages(next.map((book) => book.cover))
-    // ignore stale results if a newer response arrived meanwhile
     if (data.value !== response) return
     books.value = next
     preloading.value = false

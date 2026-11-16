@@ -9,10 +9,6 @@ export function parsePage(value: unknown): number {
   return Number.isSafeInteger(page) && page >= 1 ? page : 1
 }
 
-/**
- * The current page, kept in the URL as `?page=N` so it survives reloads, can be shared,
- * and works with the browser's back/forward buttons. The first page has no query.
- */
 export function usePageParam() {
   const route = useRoute()
   const router = useRouter()
@@ -22,7 +18,6 @@ export function usePageParam() {
     page: value > 1 ? String(value) : undefined,
   })
 
-  // Normalise junk such as ?page=abc, ?page=0 or ?page=1 to the canonical URL.
   watch(
     () => route.query.page,
     (raw) => {
@@ -40,7 +35,6 @@ export function usePageParam() {
     },
   })
 
-  /** Changes the page without adding a history entry, e.g. to correct an out-of-range URL. */
   function replacePage(value: number) {
     return router.replace({ query: toQuery(value) })
   }

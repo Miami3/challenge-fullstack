@@ -9,7 +9,6 @@ import { usePageParam } from '@/composables/usePageParam'
 import type { ViewedImage } from '@/types/book'
 
 const { page, replacePage } = usePageParam()
-// e.g. a URL like ?page=999: show the last page instead of an empty list
 const { books, total, lastPage, loading, error } = useBooks(page, {
   onOutOfRange: (last) => void replacePage(last),
 })
@@ -28,7 +27,6 @@ const viewed = ref<ViewedImage | null>(null)
       :busy="loading"
       @view-cover="viewed = $event"
     />
-    <!-- mounted once the total is known, so a deep-linked page is never clamped to 1 -->
     <PaginationNav
       v-if="total && page <= lastPage"
       v-model="page"

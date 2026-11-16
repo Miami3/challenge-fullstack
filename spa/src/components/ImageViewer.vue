@@ -2,7 +2,6 @@
 import { ref, useTemplateRef, watch } from 'vue'
 import type { ViewedImage } from '@/types/book'
 
-/** Full-screen image viewer. Set the model to an image to open it, `null` to close. */
 const image = defineModel<ViewedImage | null>({ required: true })
 
 const dialog = useTemplateRef<HTMLDialogElement>('dialog')
@@ -42,12 +41,6 @@ watch(image, (value) => {
 @keyframes spin {
   to {
     transform: rotate(360deg);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .spinner {
-    animation-duration: 3s;
   }
 }
 

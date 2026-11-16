@@ -5,7 +5,6 @@ import type { Book, ViewedImage } from '@/types/book'
 
 defineProps<{
   books: Book[]
-  /** The list is being refreshed. */
   busy?: boolean
 }>()
 
@@ -38,7 +37,6 @@ const { expandedId, loadingId, descriptions, toggle } = useBookDescriptions()
 </template>
 
 <style scoped>
-/* column layout shared by the header and every BookRow */
 .book-list {
   --books-columns: minmax(0, 1fr) 7rem 6rem 9rem;
   --books-gap: 0 0.5rem;
