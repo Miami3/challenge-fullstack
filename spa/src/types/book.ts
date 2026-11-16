@@ -42,3 +42,9 @@ export interface ViewedImage {
   src: string
   alt: string
 }
+
+/** Loaded state of a book's description: its text, or a failure. */
+export interface BookDescription {
+  text?: string
+  failed?: boolean
+}

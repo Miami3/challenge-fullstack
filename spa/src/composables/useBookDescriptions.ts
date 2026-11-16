@@ -1,10 +1,6 @@
 import { reactive, ref } from 'vue'
 import { fetchWorkDescription } from '@/api/bookDescription.ts'
-
-interface DescriptionState {
-  text?: string
-  failed?: boolean
-}
+import type { BookDescription } from '@/types/book'
 
 /**
  * Tracks which book is expanded and lazily loads (and caches) its description.
@@ -14,7 +10,7 @@ export function useBookDescriptions() {
   const expandedId = ref<string | null>(null)
   /** Book whose description is currently being fetched. */
   const loadingId = ref<string | null>(null)
-  const descriptions = reactive<Record<string, DescriptionState>>({})
+  const descriptions = reactive<Record<string, BookDescription>>({})
 
   async function toggle(id: string) {
     if (loadingId.value === id) return
