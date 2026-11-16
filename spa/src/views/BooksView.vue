@@ -3,6 +3,7 @@ import { computed, ref, shallowRef, watch } from 'vue'
 import { useFetch } from '@vueuse/core'
 import { bookSearchUrl, toBook } from '@/api/books'
 import { useBookDescriptions } from '@/composables/useBookDescriptions'
+import CollapseTransition from '@/components/CollapseTransition.vue'
 import ImageViewer from '@/components/ImageViewer.vue'
 import LoadingOverlay from '@/components/LoadingOverlay.vue'
 import PaginationNav from '@/components/PaginationNav.vue'
@@ -37,12 +38,13 @@ watch(data, async (response) => {
   preloading.value = false
 })
 
-const { expandedId, descriptions, toggle } = useBookDescriptions()
+const { expandedId, loadingId, descriptions, toggle } = useBookDescriptions()
 const viewed = ref<ViewedImage | null>(null)
 </script>
 
 <template>
   <main class="card">
+    <img class="logo" src="../assets/icons/logo.svg" alt="Vue logo" width="32" height="32" />
     <h1 class="title">Most popular Books of Stephen King</h1>
     <p v-if="error" role="alert" class="status">Failed to load books.</p>
     <template v-else-if="books.length">
@@ -80,7 +82,13 @@ const viewed = ref<ViewedImage | null>(null)
                   @click.stop="toggle(book.id)"
                 >
                   {{ book.title }}
-                  <span class="chevron" aria-hidden="true">▾</span>
+                  <span
+                    v-if="loadingId === book.id"
+                    class="mini-spinner"
+                    role="status"
+                    aria-label="Loading description"
+                  />
+                  <span v-else class="chevron" aria-hidden="true">▾</span>
                 </button>
                 <div class="book-author">{{ book.authors }}</div>
               </div>
@@ -90,8 +98,16 @@ const viewed = ref<ViewedImage | null>(null)
                 <span class="label">Published: </span>{{ book.published || '—' }}
               </div>
               <div class="rating">
-                <span class="label">Rating: </span
-                >{{ book.rating ? `${book.rating.toFixed(1)}/5` : '—' }}
+                <span class="label">Rating: </span>
+                <img
+                  v-if="book.rating"
+                  class="star"
+                  src="../assets/icons/star.svg"
+                  alt="star"
+                  width="18"
+                  height="18"
+                />
+                {{ book.rating ? `${book.rating.toFixed(1)}/5` : '—' }}
               </div>
             </div>
             <div class="buy-links">
@@ -107,14 +123,17 @@ const viewed = ref<ViewedImage | null>(null)
               >
             </div>
           </div>
-          <div v-if="expandedId === book.id" :id="`details-${book.id}`" class="details">
-            <p v-if="descriptions[book.id]?.loading" role="status">Loading description…</p>
-            <p v-else-if="descriptions[book.id]?.failed">Couldn't load the description.</p>
-            <p v-else-if="descriptions[book.id]?.text" class="description">
-              {{ descriptions[book.id]?.text }}
-            </p>
-            <p v-else>No description available for this book.</p>
-          </div>
+          <CollapseTransition>
+            <div v-if="expandedId === book.id" :id="`details-${book.id}`" class="details">
+              <div class="details-body">
+                <p v-if="descriptions[book.id]?.failed">Couldn't load the description.</p>
+                <p v-else-if="descriptions[book.id]?.text" class="description">
+                  {{ descriptions[book.id]?.text }}
+                </p>
+                <p v-else>No description available for this book.</p>
+              </div>
+            </div>
+          </CollapseTransition>
         </li>
       </ul>
     </template>
@@ -126,22 +145,29 @@ const viewed = ref<ViewedImage | null>(null)
 
 <style scoped>
 .card {
-  background: #fff;
+  position: relative;
+  background: var(--color-surface);
   border-radius: 8px;
   padding: 2rem 1.5rem 1.5rem;
-  color: #1f1f1f;
+  color: var(--color-text);
+}
+
+.logo {
+  position: absolute;
+  top: 1.25rem;
+  right: 1.25rem;
 }
 
 .title {
   margin: 0 0 2rem;
-  padding: 0 0.5rem;
+  padding: 0 2.5rem 0 0.5rem;
   font-size: 1.75rem;
   font-weight: 700;
 }
 
 .status {
   padding: 1rem 0.5rem;
-  color: #888;
+  color: var(--color-text-muted);
 }
 
 .row {
@@ -156,7 +182,7 @@ const viewed = ref<ViewedImage | null>(null)
 
 .columns {
   padding-bottom: 1.25rem;
-  color: #999;
+  color: var(--color-text-muted);
   font-size: 1rem;
   letter-spacing: 0.02em;
   text-transform: uppercase;
@@ -173,7 +199,7 @@ const viewed = ref<ViewedImage | null>(null)
 }
 
 .book:nth-child(odd) {
-  background: #faf9f8;
+  background: var(--color-surface-alt);
 }
 
 .summary {
@@ -187,6 +213,17 @@ const viewed = ref<ViewedImage | null>(null)
   align-items: flex-start;
 }
 
+.rating {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+}
+
+.star {
+  flex: none;
+}
+
 .meta {
   display: contents;
 }
@@ -197,23 +234,36 @@ const viewed = ref<ViewedImage | null>(null)
   align-items: center;
 }
 
-.details {
-  padding: 0 1.5rem 1.5rem calc(0.5rem + 67px + 1rem);
-  color: #555;
+.details-body {
+  padding: 0 1.5rem 1.5rem 0.5rem;
+  color: var(--color-text-secondary);
   line-height: 1.6;
-}
-
-.details p {
-  margin: 0;
 }
 
 .description {
   white-space: pre-line;
 }
 
+.mini-spinner {
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  border: 2px solid var(--color-spinner-track);
+  border-top-color: var(--color-accent);
+  border-radius: 50%;
+  vertical-align: -0.05em;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .chevron {
   display: inline-block;
-  color: #bbb;
+  color: var(--color-text-faint);
   transition: transform 0.2s;
 }
 
@@ -236,12 +286,12 @@ const viewed = ref<ViewedImage | null>(null)
 
 .book-author {
   margin-top: 0.4rem;
-  color: #999;
+  color: var(--color-text-muted);
 }
 
 .buy {
   padding: 0.1rem 0;
-  color: #b5d58a;
+  color: var(--color-accent);
   text-decoration: none;
 }
 
@@ -261,7 +311,7 @@ const viewed = ref<ViewedImage | null>(null)
 .cover-btn img {
   border-radius: 4px;
   object-fit: cover;
-  background: #eee;
+  background: var(--color-placeholder);
 }
 
 .no-cover {
@@ -269,7 +319,7 @@ const viewed = ref<ViewedImage | null>(null)
   width: 67px;
   height: 100px;
   border-radius: 4px;
-  background: #eee;
+  background: var(--color-placeholder);
 }
 
 .label {
@@ -313,7 +363,7 @@ const viewed = ref<ViewedImage | null>(null)
     height: auto;
     overflow: visible;
     clip-path: none;
-    color: #999;
+    color: var(--color-text-muted);
   }
 
   .buy-links {
@@ -322,7 +372,7 @@ const viewed = ref<ViewedImage | null>(null)
     gap: 0 1rem;
   }
 
-  .details {
+  .details-body {
     padding-left: 0.5rem;
   }
 }

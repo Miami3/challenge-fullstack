@@ -5,10 +5,6 @@ const router = createRouter({
   routes: [
     {
       path: '/',
-      redirect: { name: 'books' },
-    },
-    {
-      path: '/books',
       name: 'books',
       component: () => import('../views/BooksView.vue'),
     },

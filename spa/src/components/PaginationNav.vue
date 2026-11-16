@@ -53,14 +53,14 @@ const { currentPage, pageCount, isFirstPage, isLastPage, prev, next } = useOffse
 .arrow {
   border: 0;
   background: none;
-  color: #777;
+  color: var(--color-control);
   font-size: 2rem;
   line-height: 1;
   cursor: pointer;
 }
 
 .arrow:disabled {
-  color: #ccc;
+  color: var(--color-control-disabled);
   cursor: default;
 }
 </style>

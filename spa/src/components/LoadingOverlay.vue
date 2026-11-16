@@ -17,14 +17,14 @@ defineProps<{ active: boolean }>()
   z-index: 10;
   display: grid;
   place-items: center;
-  background: rgb(244 241 238 / 0.85);
+  background: var(--color-overlay);
 }
 
 .spinner {
   width: 56px;
   height: 56px;
-  border: 5px solid rgb(0 0 0 / 0.1);
-  border-top-color: #b5d58a;
+  border: 5px solid var(--color-spinner-track);
+  border-top-color: var(--color-accent);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }

@@ -1,0 +1,38 @@
+/* All colors used by the app live here. */
+:root {
+  --color-page: #f4f1ee;
+  --color-surface: #fff;
+  --color-surface-alt: #faf9f8;
+  --color-placeholder: #eee;
+
+  --color-text: #1f1f1f;
+  --color-text-secondary: #555;
+  --color-text-muted: #999;
+  --color-text-faint: #bbb;
+  --color-on-dark: #fff;
+
+  --color-accent: #b5d58a;
+  --color-control: #777;
+  --color-control-disabled: #ccc;
+  --color-spinner-track: #ddd;
+
+  --color-overlay: rgb(244 241 238 / 0.85);
+  --color-backdrop: rgb(0 0 0 / 0.9);
+  --color-backdrop-track: rgb(255 255 255 / 0.3);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+body {
+  min-height: 100vh;
+  line-height: 1.6;
+  font-size: 15px;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}

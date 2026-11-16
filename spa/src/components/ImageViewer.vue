@@ -33,8 +33,8 @@ watch(image, (value) => {
 .spinner {
   width: 48px;
   height: 48px;
-  border: 4px solid rgb(255 255 255 / 0.3);
-  border-top-color: #fff;
+  border: 4px solid var(--color-backdrop-track);
+  border-top-color: var(--color-on-dark);
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
 }
@@ -58,7 +58,7 @@ watch(image, (value) => {
   max-height: none;
   padding: 0;
   border: 0;
-  background: rgb(0 0 0 / 0.9);
+  background: var(--color-backdrop);
   cursor: zoom-out;
 }
 
