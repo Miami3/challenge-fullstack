@@ -9,37 +9,37 @@ datasource db {
 }
 
 enum JobType {
-  EXPORT
-  IMPORT
+  export
+  import
 }
 
 enum JobState {
-  PENDING
-  FINISHED
+  pending
+  finished
 }
 
 enum ExportFormat {
-  EPUB
-  PDF
+  epub
+  pdf
 }
 
 enum ImportFormat {
-  WORD
-  PDF
-  WATTPAD
-  EVERNOTE
+  word
+  pdf
+  wattpad
+  evernote
 }
 
 model Job {
   id           String        @id @default(uuid())
   type         JobType
-  state        JobState      @default(PENDING)
+  state        JobState      @default(pending)
   bookId       String
-  /// Set when type = EXPORT
+  /// Set when type = export
   exportFormat ExportFormat?
-  /// Set when type = IMPORT
+  /// Set when type = import
   importFormat ImportFormat?
-  /// Source URL, set when type = IMPORT
+  /// Source URL, set when type = import
   url          String?
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
