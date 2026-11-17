@@ -4,6 +4,7 @@ import { ExportFormat, ImportFormat, JobState, JobType } from '../../../generate
 import { PrismaService } from '../../../prisma/prisma.service.js';
 import { ExportType, ImportType } from '../jobs.types.js';
 import { JobsService } from '../jobs.service.js';
+import { JobProcessor } from '../processing/job-processor.js';
 
 const buildJob = (overrides: Partial<Job> = {}): Job => ({
   id: 'job-1',
@@ -20,12 +21,18 @@ const buildJob = (overrides: Partial<Job> = {}): Job => ({
 
 describe('JobsService', () => {
   let service: JobsService;
+  let processor: { enqueue: ReturnType<typeof vi.fn> };
   let prisma: { job: { create: ReturnType<typeof vi.fn>; findMany: ReturnType<typeof vi.fn> } };
 
   beforeEach(async () => {
     prisma = { job: { create: vi.fn(), findMany: vi.fn() } };
+    processor = { enqueue: vi.fn() };
     const moduleRef = await Test.createTestingModule({
-      providers: [JobsService, { provide: PrismaService, useValue: prisma }],
+      providers: [
+        JobsService,
+        { provide: PrismaService, useValue: prisma },
+        { provide: JobProcessor, useValue: processor },
+      ],
     }).compile();
     service = moduleRef.get(JobsService);
   });
@@ -44,6 +51,7 @@ describe('JobsService', () => {
         data: { type: JobType.export, bookId: 'book-1', exportFormat },
       });
       expect(result).toBe(created);
+      expect(processor.enqueue).toHaveBeenCalledExactlyOnceWith(created);
     });
   });
 
@@ -72,6 +80,7 @@ describe('JobsService', () => {
         },
       });
       expect(result).toBe(created);
+      expect(processor.enqueue).toHaveBeenCalledExactlyOnceWith(created);
     });
   });
 
