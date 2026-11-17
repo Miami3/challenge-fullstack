@@ -8,5 +8,20 @@ export default defineConfig({
     globals: true,
     root: './',
     include: ['**/*.spec.ts'],
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.ts'],
+      exclude: [
+        'src/generated/**',
+        'src/prisma/**',
+        'prisma/**',
+        '**/*.spec.ts',
+        '**/*.module.ts',
+        '**/*.controller.ts',
+        '**/*.dto.ts',
+        '**/*.types.ts',
+        'src/main.ts',
+      ],
+    },
   },
 });

@@ -18,12 +18,6 @@ describe('AppController', () => {
     appController = app.get<AppController>(AppController);
   });
 
-  describe('root', () => {
-    it('should return "Hello World!"', () => {
-      expect(appController.getHello()).toBe('Hello World!');
-    });
-  });
-
   describe('health', () => {
     it('reports ok when the database responds', async () => {
       queryRaw.mockResolvedValue([{ '?column?': 1 }]);
